@@ -4,7 +4,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Skrynya\Laravel\IdGenerator\Contracts\IdGenerator;
 use Skrynya\Laravel\Shortflake\Epoch;
+use Skrynya\Laravel\Shortflake\Identifiers\ShortflakeIdGenerator;
 use Skrynya\Laravel\Shortflake\Shortflake;
 use Symfony\Component\Process\Process;
 use Tests\Fixtures\Example;
@@ -165,4 +167,19 @@ it('uses the readable epoch from Laravel configuration when generating identifie
 
     expect(($id >> 12) + Epoch::milliseconds('2020-01-01T00:00:00Z'))
         ->toBe($generator->decode($id)['timestamp_ms']);
+});
+
+it('shares the configured generator with other packages through the common contract', function (): void {
+    app()->bind(IdGenerator::class, ShortflakeIdGenerator::class);
+    $adapter = app(IdGenerator::class);
+    $core = app(Shortflake::class);
+    $first = $adapter->next();
+    $second = $core->next();
+    $third = app(IdGenerator::class)->next();
+
+    expect($adapter)->toBeInstanceOf(IdGenerator::class)
+        ->and($second)->toBeGreaterThan($first)
+        ->and($third)->toBeGreaterThan($second)
+        ->and($core->decode($third)['worker_id'])->toBe(15)
+        ->and($core->decode($third)['datacenter_id'])->toBe(15);
 });

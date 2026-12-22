@@ -69,6 +69,15 @@ $parts = app(Shortflake::class)->decode($id);
 
 Явно передані ID зберігаються незмінними.
 
+Пакет реалізує спільний контракт `skrynya/laravel-id-generator` через `Skrynya\Laravel\Shortflake\Identifiers\ShortflakeIdGenerator`. Споживачі можуть налаштувати цей клас напряму або прив’язати інтерфейс у сервіс-провайдері застосунку. Адаптер використовує той самий singleton Shortflake, а не окремий генератор чи ідентифікатор воркера.
+
+```php
+use Skrynya\Laravel\IdGenerator\Contracts\IdGenerator;
+use Skrynya\Laravel\Shortflake\Identifiers\ShortflakeIdGenerator;
+
+$this->app->singleton(IdGenerator::class, ShortflakeIdGenerator::class);
+```
+
 ### Імпорт наявних ID або перехід зі старого генератора
 
 Зупиніть усі процеси запису, перевірте імпортовані ID, визначте найбільшу закодовану часову мітку серед наявних ідентифікаторів і переконайтеся, що годинник кожного процесу запису строго пізніший за неї:

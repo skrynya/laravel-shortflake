@@ -73,6 +73,15 @@ $parts = app(Shortflake::class)->decode($id);
 
 Explicitly supplied IDs are preserved.
 
+The package implements the shared `skrynya/laravel-id-generator` contract through `Skrynya\Laravel\Shortflake\Identifiers\ShortflakeIdGenerator`. Consumers can configure this class directly, or bind the interface in their application service provider. The adapter delegates to the existing Shortflake singleton; it does not create a separate generator or worker identity.
+
+```php
+use Skrynya\Laravel\IdGenerator\Contracts\IdGenerator;
+use Skrynya\Laravel\Shortflake\Identifiers\ShortflakeIdGenerator;
+
+$this->app->singleton(IdGenerator::class, ShortflakeIdGenerator::class);
+```
+
 ### Importing existing IDs or switching from the old allocator
 
 Stop every writer, validate imported IDs, determine the highest timestamp encoded in any existing ID and ensure every writer's clock is strictly past it before enabling writes:
