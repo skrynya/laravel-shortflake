@@ -4,6 +4,10 @@ English | [Українська](README.uk.md)
 
 JavaScript-safe 53-bit Snowflake identifiers for Laravel 13. No database table, Redis counter, or persistent allocator state is required.
 
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/skrynya/laravel-shortflake.svg?style=flat-square)](https://packagist.org/packages/skrynya/laravel-shortflake)
+[![GitHub Tests Action Status](https://github.com/skrynya/laravel-shortflake/actions/workflows/tests.yml/badge.svg)](https://github.com/skrynya/laravel-shortflake/actions?query=workflow%3ATests+branch%3Amain)
+[![Total Downloads](https://img.shields.io/packagist/dt/skrynya/laravel-shortflake.svg?style=flat-square)](https://packagist.org/packages/skrynya/laravel-shortflake)
+
 ## Identifier layout
 
 | Field | Bits | Range |
