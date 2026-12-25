@@ -82,6 +82,23 @@ use Skrynya\Laravel\Shortflake\Identifiers\ShortflakeIdGenerator;
 $this->app->singleton(IdGenerator::class, ShortflakeIdGenerator::class);
 ```
 
+### Validating identifiers
+
+Use the reusable Laravel validation rule for request, route or array-element IDs:
+
+```php
+use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
+
+$request->validate([
+    'organization_id' => ['required', new ShortflakeId],
+    'parent_id' => ['nullable', new ShortflakeId],
+    'item_ids' => ['array'],
+    'item_ids.*' => [new ShortflakeId, 'distinct'],
+]);
+```
+
+The rule validates positive integers up to `Shortflake::MAX` (inclusive), including integer strings from HTML forms and URL parameters. It rejects fractional values, booleans and out-of-range IDs. Standard Laravel validation messages are translated by the host application. Combine the rule with `required`, `nullable`, `sometimes`, `exists` or other rules as needed; it does not check record existence or authorization.
+
 ### Importing existing IDs or switching from the old allocator
 
 Stop every writer, validate imported IDs, determine the highest timestamp encoded in any existing ID and ensure every writer's clock is strictly past it before enabling writes:

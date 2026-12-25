@@ -78,6 +78,23 @@ use Skrynya\Laravel\Shortflake\Identifiers\ShortflakeIdGenerator;
 $this->app->singleton(IdGenerator::class, ShortflakeIdGenerator::class);
 ```
 
+### Валідація ідентифікаторів
+
+Використовуйте спільне правило валідації Laravel для ідентифікаторів із запитів, маршрутів або елементів масивів:
+
+```php
+use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
+
+$request->validate([
+    'organization_id' => ['required', new ShortflakeId],
+    'parent_id' => ['nullable', new ShortflakeId],
+    'item_ids' => ['array'],
+    'item_ids.*' => [new ShortflakeId, 'distinct'],
+]);
+```
+
+Правило перевіряє додатні цілі числа до `Shortflake::MAX` включно, зокрема цілочисельні рядки з HTML-форм та URL-параметрів. Дробові значення, логічні значення та ID поза діапазоном відхиляються. Стандартні повідомлення валідації Laravel перекладає застосунок. Поєднуйте правило з `required`, `nullable`, `sometimes`, `exists` та іншими правилами за потреби; воно не перевіряє існування запису чи права доступу.
+
 ### Імпорт наявних ID або перехід зі старого генератора
 
 Зупиніть усі процеси запису, перевірте імпортовані ID, визначте найбільшу закодовану часову мітку серед наявних ідентифікаторів і переконайтеся, що годинник кожного процесу запису строго пізніший за неї:
